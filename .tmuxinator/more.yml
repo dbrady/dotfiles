@@ -22,3 +22,11 @@ windows:
       root: ~/acima/devel/dagger/themes/mp-keycloak-theme
       panes:
         - echo "yarn docker:up:host-db\nyarn dev:watch\nyarn storybook"
+  - vite:
+      root: ~/acima/devel/merchant_portal
+      panes:
+        - echo "bundle exec bin/vite dev"
+  - bigboard:
+      root: ~
+      panes:
+        - echo "bigboard serve"
