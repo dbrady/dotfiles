@@ -305,7 +305,15 @@ if command -v direnv >/dev/null 2>&1; then
 fi
 
 # rust
-. "$HOME/.cargo/env"
+source_files "$HOME/.cargo/env"
+
+if [ $IS_ACIMA = true ]; then
+    # Postgres client tools must be at least the server's major version: pg_dump
+    # refuses to dump a newer server, and Homebrew's postgresql@14 is also on PATH.
+    if [[ -d /Applications/Postgres.app/Contents/Versions/17/bin ]]; then
+        export PATH=/Applications/Postgres.app/Contents/Versions/17/bin:$PATH
+    fi
+fi
 
 # MY BIN FOLDER GOES FIRST, DAMMIT - I'm looking at you, rvm. And homebrew. And
 # go-lang. Especially go-lang, thinking you can get in front of MY go
