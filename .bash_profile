@@ -11,6 +11,17 @@ source_files ~/.aliases \
   ~/.private \
   ~/.ps1_functions
 
+# My clanker dockers get IS_CLANKER to distinguish them from home linux.
+IS_OSX=false
+IS_LINUX=false
+IS_WINDOWS=false # tbd, may prefer IS_DOCKER or IS_WSL etc
+IS_ACIMA=false
+IS_VAPOR=false
+if [ "$(hostname)" = "Simples-MacBook-Pro.local" ]; then
+    IS_ACIMA=true
+fi
+CURRENT_RUBY_DEV_VERSION=""
+
 source_files ~/.env
 
 if [ -e $HOME/.env ]; then
@@ -38,11 +49,11 @@ fi
 case "$OS_NAME" in
     Darwin)
         IS_OSX=true
-        CURRENT_RUBY_DEV_VERSION=3.4.9
+        CURRENT_RUBY_DEV_VERSION=3.4.13
         ;;
     Linux)
         IS_LINUX=true
-        CURRENT_RUBY_DEV_VERSION=3.4.9
+        CURRENT_RUBY_DEV_VERSION=3.4.13
         ;;
     CYGWIN*|MINGW*|MSYS*)
         # YAGNI? Do I ever hit this on WSL or Docker under windows?
@@ -52,6 +63,11 @@ case "$OS_NAME" in
         echo -e "\033[1;37;41mCannot identify your operating system: '$OS_NAME'\033[0m"
         ;;
 esac
+
+if [ "$(hostname)" = "vapor" ]; then
+    IS_VAPOR=true
+    CURRENT_RUBY_DEV_VERSION=3.4.9
+fi
 
 # if [ $IS_OSX = true;     then echo "This OS looks like OSX.";     fi
 # if [ $IS_LINUX = true ];   then echo "This OS looks like LINUX.";   fi
@@ -287,6 +303,7 @@ export DISABLE_DEV_BOOTUP_OPTIMIZATIONS=true
 
 # echo "bash_profile finished loading"
 
+. "$HOME/.local/bin/env"
 
 # Added by Antigravity CLI installer
 export PATH="/home/dbrady/.local/bin:$PATH"
