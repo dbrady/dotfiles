@@ -225,7 +225,15 @@ if [ $IS_ACIMA = true ]; then
 
     # LOL THIS IS FOR MP ON Apple Silicon
     export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
-elif [ $IS_ACIMA = true ]; then
+
+    # >>> zscaler-pq-workaround >>>
+    # Disable post-quantum TLS key exchange; ZScaler drops the larger ClientHello.
+    # Remove with: zscaler-pq-workaround --undo
+    export GODEBUG="${GODEBUG:+$GODEBUG,}tlsmlkem=0,tlskyber=0"
+    export OPENSSL_CONF="/Users/davidbrady/.config/openssl-no-pq.cnf"
+    # <<< zscaler-pq-workaround <<<
+
+elif [ $IS_OSX = true ]; then
     echo "~/.bash_profile: I see you're on OSX but NOT your usual work machine. ($HOSTNAME) That's weird, right? NOT setting rvm defaults."
 fi
 # END Acima
