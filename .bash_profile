@@ -49,7 +49,7 @@ fi
 case "$OS_NAME" in
     Darwin)
         IS_OSX=true
-        CURRENT_RUBY_DEV_VERSION=3.4.13
+        CURRENT_RUBY_DEV_VERSION=3.4.13@-global
         ;;
     Linux)
         IS_LINUX=true
@@ -229,9 +229,16 @@ if [ $IS_ACIMA = true ]; then
     # >>> zscaler-pq-workaround >>>
     # Disable post-quantum TLS key exchange; ZScaler drops the larger ClientHello.
     # Remove with: zscaler-pq-workaround --undo
-    export GODEBUG="${GODEBUG:+$GODEBUG,}tlsmlkem=0,tlskyber=0"
+    export GODEBUG="${GODEBUG:+$GODEBUG,}tlsmlkem=0"
     export OPENSSL_CONF="/Users/davidbrady/.config/openssl-no-pq.cnf"
     # <<< zscaler-pq-workaround <<<
+
+    # BEGIN ongoing kafka openssl nightmare
+    export OPENSSL_DIR=/opt/homebrew/opt/openssl@3
+    export CPPFLAGS="-I${OPENSSL_DIR}/include"
+    export LDFLAGS="-L${OPENSSL_DIR}/lib"
+    export PKG_CONFIG_PATH="${OPENSSL_DIR}/lib/pkgconfig"
+    # END ongoing kafka openssl nightmare
 
 elif [ $IS_OSX = true ]; then
     echo "~/.bash_profile: I see you're on OSX but NOT your usual work machine. ($HOSTNAME) That's weird, right? NOT setting rvm defaults."
@@ -311,7 +318,7 @@ export DISABLE_DEV_BOOTUP_OPTIMIZATIONS=true
 
 # echo "bash_profile finished loading"
 
-. "$HOME/.local/bin/env"
+[ -e "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 # Added by Antigravity CLI installer
 export PATH="/home/dbrady/.local/bin:$PATH"

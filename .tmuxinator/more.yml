@@ -5,7 +5,7 @@ windows:
   - AMC:
       root: ~/acima/devel/application-management-client
       panes:
-        - ./start dev
+        - start dev
   - BasicAccess:
       root: ~/acima/devel/basic_access
       panes:
@@ -13,15 +13,15 @@ windows:
   - aperture7777:
       root: ~/acima/devel/aperture
       panes:
-        - ./gradlew :aperture-gateway:bootRun --args='--server.port=7777'
+        - start server1
   - aperture7778:
       root: ~/acima/devel/aperture
       panes:
-        - ./gradlew :aperture-gateway:bootRun --args='--server.port=7778'
+        - start server2
   - keycloak:
       root: ~/acima/devel/dagger/themes/mp-keycloak-theme
       panes:
-        - echo "yarn docker:up:host-db\nyarn dev:watch\nyarn storybook"
+        - echo "yarn docker:up:host-db" && echo "yarn dev:watch" && echo "yarn storybook"
   - vite:
       root: ~/acima/devel/merchant_portal
       panes:

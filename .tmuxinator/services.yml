@@ -21,7 +21,7 @@ windows:
   - anycable-go:
       root: ~/acima/devel/kipper
       panes:
-        - anycable-go --host=0.0.0.0 --port=3334 --debug --rpc_host=localhost:50051
+        - anycable-go --host=0.0.0.0 --port=3334 --rpc_host=localhost:50051
   - kipper:
       root: ~/acima/devel/kipper
       panes:
