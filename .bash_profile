@@ -1,5 +1,17 @@
 #!/bin/sh
 
+# Environment (PATH, nvm, rvm, ...) lives in ~/.bash_env so login shells,
+# plain interactive shells, and non-interactive shells (scripts, coding agents
+# via $BASH_ENV) all get the same toolchain. See the header of that file.
+[ -f ~/.bash_env ] && . ~/.bash_env
+
+# Installers insist on appending to ~/.bashrc, which login shells never read.
+# Pull it in FIRST so that everything below (ps1_set, aliases, ...) wins.
+# Linux-only for now; the Mac's ~/.bashrc is unvetted.
+if [ "$(uname -s)" = "Linux" ] && [ -f ~/.bashrc ]; then
+    . ~/.bashrc
+fi
+
 . ~/.bash_functions
 
 source_files ~/.aliases \
@@ -66,7 +78,8 @@ esac
 
 if [ "$(hostname)" = "vapor" ]; then
     IS_VAPOR=true
-    CURRENT_RUBY_DEV_VERSION=3.4.13
+    # Full name required: rvm 1.29.12 doesn't parse bare 4.x versions.
+    CURRENT_RUBY_DEV_VERSION=ruby-4.0.10
 fi
 
 # if [ $IS_OSX = true;     then echo "This OS looks like OSX.";     fi
@@ -172,7 +185,8 @@ esac
 
 # BEGIN rvm
 if [[ -s "$HOME/.rvm/scripts/rvm" ]]; then
-    source "$HOME/.rvm/scripts/rvm"
+    # Already loaded by ~/.bash_env on Linux; don't pay for it twice.
+    [[ "$(type -t rvm)" == "function" ]] || source "$HOME/.rvm/scripts/rvm"
     rvm default $CURRENT_RUBY_DEV_VERSION > /dev/null
 
     if [ -f .ruby-version ] && [ -f .ruby-gemset ]; then
@@ -297,13 +311,9 @@ fi
 
 # BEGIN Linux-specific randomness
 if [ $IS_LINUX = true ]; then
-    if [ $HOSTNAME == "vapor" ]; then
-        source "/home/dbrady/.openclaw/completions/openclaw.bash"
-    else
-        export NVM_DIR="$HOME/.nvm"
-        [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-        [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-    fi
+    # nvm itself is loaded by ~/.bash_env; only the completion is interactive.
+    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+    [ -e "$HOME/.openclaw/completions/openclaw.bash" ] && source "$HOME/.openclaw/completions/openclaw.bash"
 fi
 # END Linux-specific randomness
 

@@ -1,0 +1,63 @@
+# ~/.bash_env - environment ONLY: PATH and tool version managers.
+#
+# Who reads this:
+#   - ~/.bash_profile (login shells: ssh, tmux, terminals)
+#   - ~/.bashrc, first line, before its "not interactive? bail" guard
+#     (non-login interactive shells, e.g. typing `bash`)
+#   - $BASH_ENV, exported below (non-interactive bash: scripts, and the shells
+#     coding agents run commands in, which read NEITHER .bash_profile NOR .bashrc)
+#
+# Rules: no output, no prompts, no aliases, nothing interactive. Prompts,
+# completions, direnv, nav, etc. belong in .bash_profile/.bashrc.
+#
+# TODO: split per platform (.bash_env.vps, .bash_env.osx, ...). For now only
+# Linux is handled; on the Mac, .bash_profile still does brew/nvm/rvm itself.
+
+# Already loaded in THIS shell (e.g. .bash_profile -> .bashrc -> here)? Done.
+# Deliberately not exported, so child shells load their own copy.
+[ -n "${_BASH_ENV_SOURCED:-}" ] && return
+_BASH_ENV_SOURCED=1
+
+export BASH_ENV="$HOME/.bash_env"
+
+# Non-interactive shell whose parent already loaded this: PATH, GEM_HOME etc.
+# came through the environment, so skip the slow rvm/nvm loads. (Otherwise
+# every bash script you run would pay for them.)
+if [[ $- != *i* && -n "${BASH_ENV_LOADED:-}" ]]; then
+    return
+fi
+export BASH_ENV_LOADED=1
+
+# Prepend a dir to PATH if it exists and isn't already there.
+_bash_env_path_prepend() {
+    [ -d "$1" ] || return 0
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+}
+
+if [ "$(uname -s)" = "Linux" ]; then
+    _bash_env_path_prepend "$HOME/.local/bin"   # claude, agy, codex, copilot, uv, hermes, grok links
+    _bash_env_path_prepend "$HOME/.grok/bin"
+    _bash_env_path_prepend "$HOME/.cargo/bin"
+    _bash_env_path_prepend "/usr/local/go/bin"
+    _bash_env_path_prepend "$HOME/go/bin"
+    export BUN_INSTALL="$HOME/.bun"
+    _bash_env_path_prepend "$BUN_INSTALL/bin"
+
+    # nvm: loading nvm.sh silently activates the `default` alias.
+    # Never put `nvm use` here: it prints.
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+    # rvm last: it wants to be at the front of PATH. Loading it silently
+    # activates the `default` alias (rvm alias create default ruby-X.Y.Z).
+    [ -s "$HOME/.rvm/scripts/rvm" ] && . "$HOME/.rvm/scripts/rvm"
+
+    # MY BIN FOLDER GOES FIRST. (Same rule as the end of .bash_profile.)
+    PATH="$HOME/bin:$(echo ":$PATH:" | sed -e "s#:$HOME/bin:#:#g" -e 's/^://' -e 's/:$//')"
+fi
+
+export PATH
+unset -f _bash_env_path_prepend
