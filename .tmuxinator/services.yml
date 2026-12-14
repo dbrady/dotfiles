@@ -1,5 +1,8 @@
 name: services
 root: ~/acima/devel
+# Overmind runs these now (~/acima/devel/Procfile). The hook runs inside
+# tmuxinator's startup script, so its exit stops the second copy from opening.
+on_project_start: use-overmind-notice 'mux start services' || exit 1
 
 windows:
   - ams:

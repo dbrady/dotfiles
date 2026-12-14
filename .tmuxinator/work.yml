@@ -30,7 +30,3 @@ windows:
       root: ~/acima/devel/review.merchant_portal
       panes:
         -
-  - rs-fake:
-      root: ~/acima/devel/review.merchant_portal
-      panes:
-        - ruby tools/team/dbrady/rewards_service_fake.rb
