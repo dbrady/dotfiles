@@ -20,6 +20,10 @@ IS_VAPOR=false
 if [ "$(hostname)" = "Simples-MacBook-Pro.local" ]; then
     IS_ACIMA=true
 fi
+# TODO: Now that I have separate .nav.work etc, maybe split out .bash_profile.{machine} for custom settings and source them in from here?
+if [ "$(hostname)" = "AC-M-MR76T6YQWD.local" ]; then
+    IS_ACIMA=true
+fi
 CURRENT_RUBY_DEV_VERSION=""
 
 source_files ~/.env
@@ -37,7 +41,7 @@ else
     IS_WINDOWS=false # tbd, may prefer IS_DOCKER or IS_WSL etc
     IS_ACIMA=false
 
-    if [ "$(hostname)" = "Simples-MacBook-Pro.local" ]; then
+    if [ "$(hostname)" = "AC-M-MR76T6YQWD.local" ]; then
     # if [ "$(hostname)" = "Mac" ]; then
         echo -e '\033[1;37;41m *** LOOKS LIKE YOU ARE ON YOUR WORK MACHINE BUT .env IS NOT SET! GO DO THIS SOONER RATHER THAN LATER: ***\033[0m'
         echo 'ln -s ~/dotfiles/.acima.env ~/.env'
@@ -131,7 +135,7 @@ complete -o default -o nospace -F _git_checkout go
 # PS1 EMOJIS
 
 case "$HOSTNAME" in
-    Mac|Simples-MacBook-Pro.local)
+    Mac|AC-M-MR76T6YQWD.local)
         ps1_set \$
         export PS2='\\$\\$'
         source_files ~/.nav.work
