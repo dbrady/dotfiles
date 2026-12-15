@@ -61,3 +61,12 @@
 ;; 3. trim extra newlines from end of file
 (setq require-final-newline t)
 (add-hook 'write-file-hooks 'delete-trailing-whitespace)
+
+;; tmux honors modifyOtherKeys when extended-keys is on, and Emacs's xterm.el
+;; can't decode S-SPC or BKSP in that format, so they leak as "2~" / "7~".
+;; Files loaded with -l run after terminal setup has already enabled it, so
+;; switch it back off and drop it from the strings re-sent after C-z.
+(unless (display-graphic-p)
+  (send-string-to-terminal "\e[>4m")
+  (set-terminal-parameter nil 'tty-mode-set-strings
+                          (delete "\e[>4;1m" (terminal-parameter nil 'tty-mode-set-strings))))
